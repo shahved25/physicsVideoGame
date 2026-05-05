@@ -125,21 +125,24 @@ def draw_ui(screen: pygame.Surface, font: pygame.font.Font, state: GameState, ta
         dt_for_display = max(state.last_dt, 1e-6)
         vx_from_pos = projectile.vx
         vy_from_pos = projectile.vy
+        x1 = projectile.x - vx_from_pos * dt_for_display
+        y1 = projectile.y - vy_from_pos * dt_for_display
+        x2 = projectile.x
+        y2 = projectile.y
         if len(projectile.trail) >= 2:
-            prev_x, prev_y = projectile.trail[-2]
-            curr_x, curr_y = projectile.trail[-1]
-            vx_from_pos = (curr_x - prev_x) / dt_for_display
-            vy_from_pos = (curr_y - prev_y) / dt_for_display
+            x1, y1 = projectile.trail[-2]
+            x2, y2 = projectile.trail[-1]
+            vx_from_pos = (x2 - x1) / dt_for_display
+            vy_from_pos = (y2 - y1) / dt_for_display
 
-        speed_sq = vx_from_pos * vx_from_pos + vy_from_pos * vy_from_pos
         ke = kinetic_energy(projectile.mass, vx_from_pos, vy_from_pos)
         pe = potential_energy(projectile.mass, config.GRAVITY, projectile.y, config.POTENTIAL_REFERENCE_Y)
         total = ke + pe
         height = max(0.0, config.POTENTIAL_REFERENCE_Y - projectile.y)
         lines.extend(
             [
-                f"vx = (x2-x1)/dt = ({projectile.x:.1f}-{projectile.x - vx_from_pos * dt_for_display:.1f})/{dt_for_display:.3f} = {vx_from_pos:.1f}",
-                f"vy = (y2-y1)/dt = ({projectile.y:.1f}-{projectile.y - vy_from_pos * dt_for_display:.1f})/{dt_for_display:.3f} = {vy_from_pos:.1f}",
+                f"vx (px/s) = (x2-x1)/dt = ({x2:.1f}-{x1:.1f})/{dt_for_display:.3f} = {vx_from_pos:.1f}",
+                f"vy (px/s) = (y2-y1)/dt = ({y2:.1f}-{y1:.1f})/{dt_for_display:.3f} = {vy_from_pos:.1f}",
                 f"KE = 1/2*m*(vx^2+vy^2) = 0.5*{projectile.mass:.1f}*({vx_from_pos:.1f}^2+{vy_from_pos:.1f}^2) = {ke:,.1f}",
                 f"PE = m*g*h, h=y_ref-y = {config.POTENTIAL_REFERENCE_Y:.1f}-{projectile.y:.1f} = {height:.1f}",
                 f"PE = {projectile.mass:.1f}*{config.GRAVITY:.1f}*{height:.1f} = {pe:,.1f}",
